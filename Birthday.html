@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Farhana !</title>
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-pink: #ec4899;
+            --glass-bg: rgba(12, 10, 9, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body, html {
+            margin: 0; padding: 0; background-color: #0c0a09;
+            font-family: 'Plus Jakarta Sans', sans-serif; color: #e5e7eb;
+            height: 100%; overflow: hidden;
+        }
+
+        /* --- Start Overlay --- */
+        #overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #0c0a09; z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        /* --- Layout --- */
+        #main-content {
+            display: none; /* Hidden until button click */
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+        }
+
+        section {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            scroll-snap-align: center;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        /* --- Backgrounds --- */
+        #bg-canvas, #aurora {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; pointer-events: none;
+        }
+
+        .aurora-layer {
+            position: absolute; width: 200%; height: 200%; top: -50%; left: -50%;
+            background: radial-gradient(circle at 50% 50%, hsla(333, 70%, 55%, 0.3) 0%, hsla(210, 89%, 60%, 0.2) 50%);
+            filter: blur(80px); animation: rotate 30s linear infinite;
+        }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* --- UI Components --- */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 2rem;
+            padding: 2.5rem;
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .typewriter-box {
+            text-align: left;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #f3f4f6;
+            min-height: 200px;
+            white-space: pre-wrap; /* Keeps the spacing of your note */
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 1.2rem;
+            background: var(--primary-pink);
+            margin-left: 4px;
+            animation: blink 0.8s infinite;
+            vertical-align: middle;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        .btn-start {
+            background: linear-gradient(135deg, #ec4899, #ef4444);
+            padding: 1.2rem 3rem; border-radius: 50px; color: white;
+            font-weight: bold; cursor: pointer; border: none;
+            box-shadow: 0 10px 30px rgba(236, 72, 153, 0.4);
+        }
+
+        .profile-img { width: 110px; height: 110px; border-radius: 50%; border: 3px solid var(--primary-pink); margin: 0 auto 1.5rem; object-fit: cover; }
+        .text-gradient { background: linear-gradient(to right, #fce7f3, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: 'Playfair Display', serif; }
+        
+        #music-toggle { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 1000; background: rgba(0,0,0,0.4); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 0.5rem 1rem; border-radius: 20px; cursor: pointer; }
+        
+        ::-webkit-scrollbar { width: 0px; }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Initial Overlay -->
+    <div id="overlay">
+        <div class="text-pink-500 text-7xl mb-6 animate-bounce">💝</div>
+        <h2 class="text-white text-3xl mb-2 font-bold font-serif">A Note for You</h2>
+        <p class="text-gray-400 mb-8 italic">Exclusively for Farhana</p>
+        <button class="btn-start" onclick="startExperience()">Open Your Surprise</button>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content">
+        <div id="aurora"><div class="aurora-layer"></div></div>
+        <div id="bg-canvas"></div>
+
+        <button id="music-toggle" onclick="toggleMusic()">Music: ON</button>
+
+        <!-- Slide 1 -->
+        <section>
+            <div class="glass-card">
+                <img src="https://scontent.fdac138-2.fna.fbcdn.net/v/t1.15752-9/749584554_2564339410688567_7819378261578397426_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=101&ccb=1-7&_nc_sid=9f807c&_nc_ohc=z3cwzQUweuUQ7kNvwHF0UPk&_nc_oc=AdoUhjNoshFsnIeABXO8nVJo1tixDQkj685X7tpgikJ1v7CAJwXI61XpH1FqCZ_qYsI&_nc_zt=23&_nc_ht=scontent.fdac138-2.fna&_nc_ss=7baaf&oh=03_Q7cD5wFY5tqRCjthFSSCzXM6IpaRuv73AlnfazCPt4LkOfbOnw&oe=6A86D3E2" class="profile-img">
+                <h1 class="text-4xl font-bold mb-4 text-gradient">Happy Birthday!</h1>
+                <p class="text-gray-300">Today is a celebration of you. Scroll down to read a special message I wrote from my heart...</p>
+                <div class="mt-12 animate-pulse text-pink-400">Scroll Down ↓</div>
+            </div>
+        </section>
+
+        <!-- Slide 2: THE NOTE -->
+        <section id="note-section">
+            <div class="glass-card" style="max-width: 600px;">
+                <h2 class="text-2xl font-bold mb-6 text-pink-400 italic">Dearest Farhana,</h2>
+                <div class="typewriter-box"><span id="text-target"></span><span class="cursor"></span></div>
+            </div>
+        </section>
+
+        <!-- Slide 3 -->
+        <section>
+            <div class="glass-card">
+                <h2 class="text-3xl font-bold mb-4 text-gradient">To New Memories</h2>
+                <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExeWR6aTE3aHlzZm0xMHRzNHlhbXV1bGhyMnAxZWdhY3dxMmc1c2xlaiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/11coOKN2xXCx8I/giphy.gif" class="w-full rounded-2xl mb-4">
+                <p class="text-gray-300">You are my safe harbor, my favorite adventure, and my best friend.</p>
+            </div>
+        </section>
+
+        <!-- Slide 4 -->
+        <section>
+            <div class="glass-card">
+                <h1 class="text-4xl font-bold mb-6 text-gradient">Forever Yours ❤️</h1>
+                <img src="https://scontent.fdac138-2.fna.fbcdn.net/v/t1.15752-9/749491253_1340884731092497_7965467674519606775_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=102&ccb=1-7&_nc_sid=9f807c&_nc_ohc=ppRJwAP8QdoQ7kNvwHlpnow&_nc_oc=AdovxK8YSvnekAzNqAgv2pKqGbhPIjzG4_zsZpo0mYj13asGXqUDYG9JsVq3uRq_7rk&_nc_zt=23&_nc_ht=scontent.fdac138-2.fna&_nc_ss=7baaf&oh=03_Q7cD5wG-gFUQR1u2qgEsLGjezokAxK3uf1eEOfp_V6vPqPlwNQ&oe=6A86D1E0" class="rounded-2xl mb-4 shadow-xl">
+                <p class="text-pink-400 font-semibold italic">"Happy Birthday, my love."</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const music = document.getElementById('bg-music');
+        const noteText = "Happy Birthday to the most incredible woman I know. Today is all about celebrating you, but honestly, I feel like the lucky one every single day just because you are in my life.\n\nLooking back at our time together, I am constantly amazed by your kindness, your beautiful laugh, and the effortless way you make the world around you so much brighter. You are my safe harbor, my favorite adventure, and my best friend all wrapped into one. No matter how chaotic life gets, just knowing I have you by my side changes everything for the better.\n\nI hope today brings you even a fraction of the immense joy you give to me daily. I promise to spend today—and all the days after—making sure you feel loved, appreciated, and cherished.\n\nHappy Birthday, my love. Here is to celebrating you today and building many more beautiful memories together.";
+
+        let i = 0;
+        let typingStarted = false;
+
+        function startExperience() {
+            // Hide overlay, show content
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            
+            // Start Music
+            music.play().catch(() => console.log("Music blocked"));
+            
+            // Start Background Animations
+            initHearts();
+            
+            // Confetti
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+
+            // Listen for Scroll to trigger typewriter
+            document.getElementById('main-content').addEventListener('scroll', checkScroll);
+        }
+
+        function checkScroll() {
+            const noteSection = document.getElementById('note-section');
+            const rect = noteSection.getBoundingClientRect();
+            
+            // If Slide 2 is visible
+            if (rect.top < window.innerHeight / 2 && !typingStarted) {
+                typingStarted = true;
+                runTypewriter();
+            }
+        }
+
+        function runTypewriter() {
+            if (i < noteText.length) {
+                document.getElementById("text-target").textContent += noteText.charAt(i);
+                i++;
+                setTimeout(runTypewriter, 35); // Adjust speed here
+            } else {
+                // Remove cursor when done
+                document.querySelector('.cursor').style.display = 'none';
+            }
+        }
+
+        function toggleMusic() {
+            const btn = document.getElementById('music-toggle');
+            if (music.paused) {
+                music.play();
+                btn.innerText = "Music: ON";
+            } else {
+                music.pause();
+                btn.innerText = "Music: OFF";
+            }
+        }
+
+        /* --- 3D Hearts --- */
+        let scene, camera, renderer, hearts = [];
+        function initHearts() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            document.getElementById('bg-canvas').appendChild(renderer.domElement);
+
+            const shape = new THREE.Shape();
+            shape.moveTo(0,0);
+            shape.bezierCurveTo(0,-0.3,-0.6,-0.3,-0.6,0);
+            shape.bezierCurveTo(-0.6,0.3,0,0.6,0,1);
+            shape.bezierCurveTo(0,0.6,0.6,0.3,0.6,0);
+            shape.bezierCurveTo(0.6,-0.3,0,-0.3,0,0);
+
+            const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.1, bevelEnabled: true, bevelSize: 0.1 });
+            const material = new THREE.MeshStandardMaterial({ color: 0xec4899, roughness: 0.4 });
+            scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+
+            for(let i=0; i<25; i++) {
+                const heart = new THREE.Mesh(geometry, material);
+                heart.position.set((Math.random()-0.5)*20, (Math.random()-0.5)*20, Math.random()*5);
+                scene.add(heart);
+                hearts.push(heart);
+            }
+            camera.position.z = 10;
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            hearts.forEach(h => {
+                h.position.y += 0.015;
+                h.rotation.x += 0.01;
+                if(h.position.y > 10) h.position.y = -10;
+            });
+            renderer.render(scene, camera);
+        }
+
+        window.onresize = () => {
+            if(camera && renderer) {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        };
+    </script>
+</body>
+</html>
